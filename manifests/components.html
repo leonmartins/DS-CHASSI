@@ -1,0 +1,1970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Components Manifest</title>
+  <style>
+      :root {
+          --bg: #0b0c10;
+          --panel: #121318;
+          --muted: #9aa0a6;
+          --fg: #e8eaed;
+          --ok: #22c55e;
+          --info: #1e88e5;
+          --err: #c62828;
+          --ok-bg: #0c1a13;
+          --info-bg: #0c1624;
+          --err-bg: #1a0e0e;
+          --chip: #1f2330;
+          --border: #2b2f3a;
+          --link: #8ab4f8;
+          --active-ring: 1px; /* 1px active ring for pills and toggles */
+      }
+
+      * {
+          box-sizing: border-box;
+      }
+
+      html,
+      body {
+          margin: 0;
+          background: var(--bg);
+          color: var(--fg);
+          font: 14px/1.5 system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Ubuntu,
+          Cantarell,
+          'Helvetica Neue',
+          Arial,
+          'Noto Sans';
+      }
+
+      .wrap {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 16px 20px;
+      }
+
+      header {
+          position: sticky;
+          top: 0;
+          backdrop-filter: blur(6px);
+          background: color-mix(in srgb, var(--bg) 84%, transparent);
+          border-bottom: 1px solid var(--border);
+          z-index: 10;
+      }
+
+      h1 {
+          font-size: 20px;
+          margin: 0 0 6px;
+      }
+
+      .summary {
+          display: flex;
+          gap: 12px;
+          flex-wrap: wrap;
+          align-items: center;
+      }
+
+      /* Top filter pills */
+      .filter-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          background: var(--panel);
+          text-decoration: none;
+          cursor: pointer;
+          user-select: none;
+          color: var(--fg);
+      }
+
+      .filter-pill.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: color-mix(in srgb, var(--ok) 18%, #000);
+      }
+
+      .filter-pill.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+      }
+
+      .filter-pill.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+      }
+
+      .filter-pill.all {
+          color: #d7dbe0;
+          border-color: var(--border);
+          background: var(--panel);
+      }
+
+      .filter-pill[aria-disabled='true'] {
+          cursor: default;
+          text-decoration: none;
+      }
+
+      .filter-pill:focus,
+      .filter-pill:active {
+          outline: none;
+          box-shadow: none;
+      }
+
+      /* Selected top pill ring via :target */
+      #filter-all:target ~ header .filter-pill[data-k='all'],
+      #filter-errors:target ~ header .filter-pill[data-k='errors'],
+      #filter-infos:target ~ header .filter-pill[data-k='infos'],
+      #filter-story-errors:target ~ header .filter-pill[data-k='story-errors'],
+      #filter-doc-errors:target ~ header .filter-pill[data-k='docs'],
+      #filter-docs:target ~ header .filter-pill[data-k='docs'] {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Hidden targets for filtering */
+      #filter-all,
+      #filter-errors,
+      #filter-infos,
+      #filter-story-errors,
+      #filter-doc-errors,
+      #filter-docs {
+          display: none;
+      }
+
+      main {
+          padding: 36px 0 40px;
+      }
+
+      .grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 18px;
+      }
+
+      /* one card per row */
+
+      .card {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          padding: 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+      }
+
+      .head {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+      }
+
+      .title {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+      }
+
+      .title h2 {
+          font-size: 16px;
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .meta {
+          font-size: 12px;
+          color: var(--muted);
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+      }
+
+      .kv {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+      }
+
+      .chip {
+          font-size: 12px;
+          padding: 4px 8px;
+          border-radius: 999px;
+          background: var(--chip);
+          border: 1px solid var(--border);
+      }
+
+      .hint {
+          color: var(--muted);
+          font-size: 12px;
+      }
+
+      .badges {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      /* Per-card badges: labels become toggles when clickable */
+      .badge {
+          font-size: 12px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          border: 1px solid var(--border);
+          background: var(--chip);
+          color: #d7dbe0;
+      }
+
+      .badge.ok {
+          color: #b9f6ca;
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+      }
+
+      .badge.info {
+          color: #b3d9ff;
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+      }
+
+      .badge.err {
+          color: #ff9aa0;
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .as-toggle {
+          cursor: pointer;
+      }
+
+      /* 1px ring on active toggle */
+      .tg-err:checked + label.as-toggle,
+      .tg-info:checked + label.as-toggle,
+      .tg-stories:checked + label.as-toggle,
+      .tg-docs:checked + label.as-toggle,
+      .tg-content:checked + label.as-toggle,
+      .tg-props:checked + label.as-toggle {
+          box-shadow: 0 0 0 var(--active-ring) currentColor;
+          border-color: currentColor;
+      }
+
+      /* Panels: hidden by default, shown when respective toggle checked */
+      .panels {
+          display: grid;
+          gap: 10px;
+      }
+
+      .panel {
+          display: none;
+      }
+
+      .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+
+      .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+          gap: 8px;
+      }
+
+      .tg-props:checked ~ .panels .panel-props {
+          display: grid;
+      }
+
+      /* Colored notes for prop type error + info */
+      .note {
+          padding: 12px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+      }
+
+      .note.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+          background: var(--err-bg);
+          color: #ffd1d4;
+      }
+
+      .note.info {
+          border-color: color-mix(in srgb, var(--info) 55%, var(--border));
+          background: var(--info-bg);
+          color: #d6e8ff;
+      }
+
+      .note.ok {
+          border-color: color-mix(in srgb, var(--ok) 55%, var(--border));
+          background: var(--ok-bg);
+          color: var(--fg);
+      }
+
+      .note-title {
+          font-weight: 600;
+          margin-bottom: 6px;
+      }
+
+      .note-body {
+          white-space: normal;
+      }
+
+      /* Story error cards */
+      .ex {
+          padding: 10px;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          background: #0f131b;
+      }
+
+      .ex.err {
+          border-color: color-mix(in srgb, var(--err) 55%, var(--border));
+      }
+
+      .row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+      }
+
+      .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          display: inline-block;
+      }
+
+      .dot-ok {
+          background: var(--ok);
+      }
+
+      .dot-err {
+          background: var(--err);
+      }
+
+      .ex-name {
+          font-weight: 600;
+      }
+
+      /* Error groups (visible in errors filter) */
+      .error-groups {
+          display: none;
+          margin-bottom: 16px;
+      }
+
+      .group {
+          border: 1px solid var(--border);
+          background: var(--panel);
+          border-radius: 14px;
+          overflow: hidden;
+      }
+
+      .group + .group {
+          margin-top: 12px;
+      }
+
+      .group-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px 14px;
+          cursor: pointer;
+          border-bottom: 1px solid var(--border);
+      }
+
+      .group-header:hover {
+          background: #141722;
+      }
+
+      .group-title {
+          font-weight: 600;
+          flex: 1;
+      }
+
+      .group-count {
+          font-size: 12px;
+          color: var(--muted);
+      }
+
+      .group-cards {
+          display: none;
+          padding: 12px;
+      }
+
+      .group .card {
+          margin: 12px 0;
+      }
+
+      .group .card:first-child {
+          margin-top: 0;
+      }
+
+      .group .card:last-child {
+          margin-bottom: 0;
+      }
+
+      /* caret rotation */
+      .group-tg:checked + label .caret {
+          transform: rotate(90deg);
+      }
+
+      .caret {
+          transition: transform 0.15s ease;
+      }
+
+      /* toggle body */
+      .group-tg:checked ~ .group-cards {
+          display: block;
+      }
+
+      /* CSS-only filtering of cards via top pills */
+      #filter-errors:target ~ main .card:not(.has-error):not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-infos:target ~ main .card:not(.has-info) {
+          display: none;
+      }
+
+      #filter-story-errors:target ~ main .card:not(.has-story-error) {
+          display: none;
+      }
+
+      #filter-doc-errors:target ~ main .card:not(.has-doc-error) {
+          display: none;
+      }
+
+      #filter-docs:target ~ main .card:has(> .tg-docs),
+      #filter-docs:target ~ main .card.is-doc {
+          display: block;
+      }
+
+      #filter-docs:target ~ main .card:not(:has(> .tg-docs)):not(.is-doc) {
+          display: none;
+      }
+
+      #filter-all:target ~ main .card {
+          display: block;
+      }
+
+      /* In errors view, hide standalone component-error cards in the regular grid (they will appear in groups) */
+      #filter-errors:target ~ main .grid .card.has-error {
+          display: none;
+      }
+
+      /* Show grouped section only in errors view */
+      #filter-errors:target ~ main .error-groups {
+          display: block;
+      }
+
+      /* Section titles */
+      .section-title {
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--muted);
+          margin: 24px 0 12px;
+          padding-bottom: 8px;
+          border-bottom: 1px solid var(--border);
+      }
+      .section-title:first-child {
+          margin-top: 0;
+      }
+
+      /* When a toggle is checked, show the corresponding panel */
+      .card > .tg-err:checked ~ .panels .panel-err {
+          display: grid;
+      }
+      
+      .card > .tg-info:checked ~ .panels .panel-info {
+          display: grid;
+      }
+      
+      .card > .tg-stories:checked ~ .panels .panel-stories {
+          display: grid;
+      }
+
+      .card > .tg-docs:checked ~ .panels .panel-docs {
+          display: grid;
+      }
+
+      .card > .tg-content:checked ~ .panels .panel-content {
+          display: grid;
+      }
+
+      /* Add vertical spacing around panels only when any panel is visible */
+      .card > .tg-err:checked ~ .panels,
+      .card > .tg-info:checked ~ .panels,
+      .card > .tg-stories:checked ~ .panels,
+      .card > .tg-docs:checked ~ .panels,
+      .card > .tg-content:checked ~ .panels,
+      .card > .tg-props:checked ~ .panels {
+          margin: 10px 0;
+      }
+
+      /* Optional: a subtle 1px ring on the active badge, using :has() if available */
+      @supports selector(.card:has(.tg-err:checked)) {
+          .card:has(.tg-err:checked) label[for$='-err'],
+          .card:has(.tg-info:checked) label[for$='-info'],
+          .card:has(.tg-stories:checked) label[for$='-stories'],
+          .card:has(.tg-docs:checked) label[for$='-docs'],
+          .card:has(.tg-content:checked) label[for$='-content'],
+          .card:has(.tg-props:checked) label[for$='-props'] {
+              box-shadow: 0 0 0 1px currentColor;
+              border-color: currentColor;
+          }
+      }
+
+      /* Wrap long lines in code blocks at ~120 characters */
+      pre, code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: break-word;
+          overflow-x: auto; /* fallback for extremely long tokens */
+          margin: 8px 0 0;
+      }
+      pre > code {
+          display: block;
+          white-space: inherit;
+          overflow-wrap: inherit;
+          word-break: inherit;
+          inline-size: min(100%, 120ch);
+      }
+
+      /* MDX content container for docs */
+      .mdx-content {
+          background: #0f131b;
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 12px;
+          max-height: 400px;
+          overflow-y: auto;
+          margin-top: 8px;
+      }
+  </style>
+</head>
+<body>
+<!-- Hidden targets for the top-level filters -->
+<span id="filter-all"></span>
+<span id="filter-errors"></span>
+<span id="filter-infos"></span>
+<span id="filter-story-errors"></span>
+<span id="filter-doc-errors"></span>
+<span id="filter-docs"></span>
+<header>
+  <div class="wrap">
+    <h1>Manifest Debugger</h1>
+    <div class="summary"><a class="filter-pill all" data-k="all" href="#filter-all">All</a><a class="filter-pill ok" data-k="docs" href="#filter-docs">4 docs ok</a></div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="note info" style="margin-bottom: 16px;">
+            <strong>Tip:</strong> You are using <code>react-docgen</code> (the default). Generation took <strong>0.0s</strong>. For higher quality prop types, consider switching to <code>react-docgen-typescript</code> in your <code>main.ts</code>:
+            <pre><code>typescript: {
+  reactDocgen: 'react-docgen-typescript',
+}</code></pre>
+            Note: <code>react-docgen-typescript</code> can be slower. If performance is acceptable for your project, it generally produces better results.
+            <a href="https://storybook.js.org/docs/api/main-config/main-config-typescript#reactdocgen" target="_blank">Learn more</a>
+          </div>
+    
+    
+    <h2 class="section-title">Unattached Docs</h2>
+    <div class="grid" role="list">
+      
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Introdução</h2>
+      <div class="badges">
+        
+        <label for="doc-0-introdu-o-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./doc/pages/Intro.mdx">introdução--docs · ./doc/pages/Intro.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-0-introdu-o-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &quot;@storybook/addon-docs/blocks&quot;;
+
+&lt;Meta title=&quot;Introdução&quot; /&gt;
+
+# Chassi - Design System Cilia
+
+Bem-vindo à documentação do Chassi, a biblioteca de componentes e Design System da Cilia.
+
+## Visão Geral
+
+O Chassi é o resultado de uma estratégia de unificação da experiência de usuário em todos os produtos da Cilia. Desenvolvido em Vue 3 com TypeScript, o projeto centraliza componentes, padrões visuais e decisões arquiteturais que garantem consistência e qualidade em todo o ecossistema de produtos.
+
+## Objetivo
+
+Fornecer uma biblioteca de componentes reutilizáveis, documentados e testados que:
+
+- **Acelera o desenvolvimento** - Componentes prontos para uso reduzem tempo de implementação
+- **Garante consistência** - Experiência uniforme entre todos os produtos Cilia
+- **Facilita manutenção** - Código centralizado e versionado reduz duplicação
+- **Melhora qualidade** - Componentes testados e validados aumentam confiabilidade
+- **Padroniza decisões** - ADRs documentam escolhas arquiteturais importantes
+
+## Tecnologias
+
+**Stack Principal:**
+- Vue 3.5+ (Composition API)
+- TypeScript 5+
+- Vite 7+ (Build tool)
+- PrimeVue (Biblioteca base)
+- Storybook 10+ (Documentação)
+
+**Ferramentas:**
+- PNPM (Gerenciador de pacotes)
+- Vitest (Testes)
+- ESLint + Prettier (Code Quality)
+
+## Estrutura do Projeto
+
+```
+packages/chassi/
+├── src/
+│   ├── components/      # Componentes Vue
+│   ├── ui/              # Exports públicos de UI
+│   ├── layout/          # Componentes de layout
+│   ├── plugins/         # Plugins Vue/Nuxt
+│   ├── styles/          # Estilos globais e CSS
+│   └── index.ts         # Entry point principal
+├── doc/
+│   └── pages/           # Documentação (você está aqui)
+└── public/              # Assets estáticos
+```
+
+## Como Usar
+
+**Instalação:**
+
+```bash
+pnpm add @paddock/chassi
+```
+
+**Uso Básico:**
+
+```vue
+&lt;script setup&gt;
+import { CilButton, CilCard } from &#39;@paddock/chassi/ui&#39;;
+import &#39;@paddock/chassi/style.css&#39;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;CilCard&gt;
+    &lt;CilButton variant=&quot;primary&quot;&gt;Clique aqui&lt;/CilButton&gt;
+  &lt;/CilCard&gt;
+&lt;/template&gt;
+```
+
+## Documentação
+
+Esta documentação está organizada nas seguintes seções:
+
+**General:**
+- **Identity** - Sistema de cores, tipografia e ícones
+- **Layout** - Grid, containers e breakpoints
+- **Code Style** - Padrões de HTML, CSS, JavaScript e Vue
+- **Design System** - Visão geral da biblioteca
+- **ADRs e Setup** - Consulte as docs do monorepo
+
+**Onboarding:**
+- Guia de boas-vindas para novos desenvolvedores
+- Checklist de primeiros passos
+- Contatos e referências do time
+
+**Products:**
+- Documentação específica de cada produto (Cilia Crédito, Oficinas, Web)
+
+## Contribuindo
+
+Para contribuir com o Chassi:
+
+1. Configure o ambiente local seguindo o [guia do monorepo](https://github.com/cilia/paddock/blob/main/apps/docs/docs/guides/getting-started.md)
+2. Consulte os padrões de código em **Code Style**
+3. Revise [ADRs relevantes](https://github.com/cilia/paddock/tree/main/apps/docs/docs/adrs) antes de grandes mudanças
+4. Crie componentes seguindo a estrutura existente
+5. Documente com Storybook stories
+6. Adicione testes unitários
+
+## Suporte
+
+**Canal Slack:** #cilia-front-end  
+**Time Frontend:** Consulte a seção Onboarding para contatos  
+**Issues:** Reporte problemas no Jira (projeto BDCV)
+
+## Links Úteis
+
+- **Figma:** [Chassi - Cilia DS 2.0](https://www.figma.com/design/vU9XSB8or6m3Uhc06uUbFV/Chassi---Cilia-DS-2.0)
+- **Repositório:** Frontend Paddock Monorepo
+- **Projeto Jira:** [BDCV](https://sistemacilia.atlassian.net/browse/BDCV)
+
+---
+
+**Versão:** 2.0  
+**Última atualização:** Abril 2026
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Visão Geral</h2>
+      <div class="badges">
+        
+        <label for="doc-1-vis-o-geral-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./doc/pages/General/DesignSystem/index.mdx">visão-geral--docs · ./doc/pages/General/DesignSystem/index.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-1-vis-o-geral-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Visão Geral&quot; /&gt;
+
+# Chassi no Ecossistema Paddock
+
+Chassi e o pacote compartilhado de Design System do ecossistema Paddock.
+Ele concentra componentes Vue, tokens, tema e plugins de integracao para manter consistencia visual e acelerar entrega entre apps.
+
+## O que o pacote entrega hoje
+
+- Biblioteca de componentes Vue para UI reutilizavel.
+- Camada de layout e branding compartilhada.
+- Plugin de integracao com PrimeVue e i18n.
+- Estilos e tokens centralizados para tema.
+- Documentacao de uso e exemplos no Storybook.
+
+## Stack tecnica
+
+- Vue 3
+- TypeScript
+- PrimeVue / PrimeUIX (base de componentes e tema)
+- Vite
+- Storybook
+
+## Superficie publica (imports)
+
+No pacote `@paddock/chassi`, os imports principais sao:
+
+- `@paddock/chassi` -&gt; plugin combinado para bootstrap rapido.
+- `@paddock/chassi/ui` -&gt; componentes de UI (ex.: `CilButton`, `CilCard`, `CilInputText`).
+- `@paddock/chassi/layout` -&gt; componentes de layout.
+- `@paddock/chassi/branding` -&gt; componentes de branding.
+- `@paddock/chassi/plugins` -&gt; plugins granulares (`Chassi`, `i18n`).
+- `@paddock/chassi/style.css` -&gt; estilo global do design system.
+- `@paddock/chassi/theme` e `@paddock/chassi/tokens` -&gt; acesso a tema/tokens.
+
+## Formas de consumo
+
+### 1) Plugin combinado (rapido)
+
+```ts
+import { createApp } from &#39;vue&#39;;
+import { Chassi } from &#39;@paddock/chassi&#39;;
+import &#39;@paddock/chassi/style.css&#39;;
+
+const app = createApp(App);
+app.use(Chassi);
+```
+
+### 2) Plugins granulares (controle fino)
+
+```ts
+import { createApp } from &#39;vue&#39;;
+import { Chassi, i18n } from &#39;@paddock/chassi/plugins&#39;;
+import &#39;@paddock/chassi/style.css&#39;;
+
+const app = createApp(App);
+app.use(Chassi).use(i18n);
+```
+
+### 3) Uso por componente
+
+```vue
+&lt;script setup&gt;
+import { CilButton, CilCard } from &#39;@paddock/chassi/ui&#39;;
+import &#39;@paddock/chassi/style.css&#39;;
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;CilCard&gt;
+    &lt;CilButton severity=&quot;primary&quot;&gt;Clique aqui&lt;/CilButton&gt;
+  &lt;/CilCard&gt;
+&lt;/template&gt;
+```
+
+## Referencias oficiais
+
+- Figma: [Chassi - Cilia DS 2.0](https://www.figma.com/design/vU9XSB8or6m3Uhc06uUbFV/Chassi---Cilia-DS-2.0--em-constru%C3%A7%C3%A3o-)
+- Jira: [FPD](https://sistemacilia.atlassian.net/jira/software/c/projects/FPD/)
+- ADRs no monorepo: [apps/docs/docs/adrs](https://github.com/cilia/paddock/tree/main/apps/docs/docs/adrs)
+- Guia de setup no monorepo: [getting-started.md](https://github.com/cilia/paddock/blob/main/apps/docs/docs/guides/getting-started.md)
+
+## Proximos passos
+
+- Explorar os componentes e exemplos no Storybook.
+- Consultar a pagina de tokens para entender customizacao de tema.
+- Validar padroes arquiteturais nas ADRs antes de mudancas estruturais.
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Tokens/Todos os Tokens</h2>
+      <div class="badges">
+        
+        <label for="doc-2-tokens-todos-os-tokens-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./doc/pages/Tokens/AllTokens.mdx">tokens-todos-os-tokens--docs · ./doc/pages/Tokens/AllTokens.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-2-tokens-todos-os-tokens-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+import tokens from &#39;@/plugins/chassi/tokens&#39;;
+import { useState } from &#39;react&#39;;
+
+&lt;Meta title=&quot;Tokens/Todos os Tokens&quot; /&gt;
+
+&lt;style&gt;
+  {`
+  .tokens-container {
+    font-family: var(--p-font-family);
+    max-width: 100%;
+  }
+  
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 3rem;
+    border-bottom: 1px solid var(--p-surface-200);
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 1rem 2rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--p-text-secondary-color);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .tab:hover {
+    color: var(--p-text-color);
+    background: var(--p-surface-50);
+  }
+  .tab.active {
+    color: var(--p-primary-color);
+    border-bottom-color: var(--p-primary-color);
+    background: transparent;
+  }
+  
+  /* Section Header */
+  .section-header {
+    margin-bottom: 2.5rem;
+  }
+  .section-header h2 {
+    font-size: 1.75rem;
+    margin: 0 0 0.5rem 0;
+    color: var(--p-text-color);
+    font-weight: 600;
+  }
+  .description {
+    color: var(--p-text-secondary-color);
+    margin: 0;
+    line-height: 1.6;
+    font-size: 1rem;
+  }
+  .description code {
+    background: var(--p-surface-100);
+    padding: 0.2em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--p-primary-color);
+  }
+  
+  /* Token Groups */
+  .token-group {
+    margin-bottom: 2rem;
+  }
+  .token-group h3 {
+    margin: 0 0 1rem 0;
+    color: var(--p-text-color);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--p-surface-200);
+  }
+  .token-group-content {
+    margin-top: 1rem;
+  }
+  
+  /* Border Radius Preview */
+  .border-radius-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .border-radius-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0; /* Permite que o flex-item encolha */
+  }
+  .border-preview {
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--p-primary-400) 0%, var(--p-primary-600) 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+  }
+  .border-preview:hover {
+    transform: scale(1.05);
+  }
+  .token-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow: hidden; /* Evita overflow */
+  }
+  .token-name {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.875rem;
+    color: var(--p-text-color);
+    font-weight: 500;
+    word-break: break-word; /* Quebra palavras longas */
+    line-height: 1.3;
+  }
+  .token-value {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.8125rem;
+    color: var(--p-text-secondary-color);
+    word-break: break-word; /* Quebra palavras longas */
+  }
+  
+  /* Color Palettes */
+  .color-palette {
+    background: var(--p-surface-0);
+    border: 2px solid var(--p-surface-200);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  .color-swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .color-swatch {
+    display: flex;
+    flex-direction: column;
+    cursor: default;
+    transition: all 0.2s;
+    position: relative;
+    min-width: 0; /* Permite que o flex-item encolha abaixo do tamanho do conteúdo */
+  }
+  .color-swatch:hover {
+    z-index: 1;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+  .color-block {
+    width: 100%;
+    height: 100px;
+    position: relative;
+  }
+  .color-info {
+    padding: 0.875rem 0.75rem;
+    background: var(--p-surface-0);
+    border-top: 1px solid var(--p-surface-100);
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-height: 88px;
+    overflow: hidden; /* Evita overflow */
+  }
+  .color-shade {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--p-text-color);
+    word-break: break-word; /* Quebra palavras longas */
+    overflow-wrap: break-word; /* Fallback */
+    line-height: 1.3;
+  }
+  .color-hex {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.75rem;
+    color: var(--p-text-secondary-color);
+    text-transform: lowercase;
+    word-break: break-all; /* Força quebra em qualquer ponto */
+  }
+  
+  /* Semantic Tokens */
+  .semantic-grid {
+    background: var(--p-surface-0);
+    border: 2px solid var(--p-surface-200);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .semantic-row {
+    display: grid;
+    grid-template-columns: minmax(300px, 2fr) minmax(200px, 1fr);
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--p-surface-0);
+    border-bottom: 1px solid var(--p-surface-200);
+    align-items: center;
+    transition: all 0.15s;
+  }
+  .semantic-row:last-child {
+    border-bottom: none;
+  }
+  .semantic-row:hover {
+    background: var(--p-surface-50);
+  }
+  .semantic-key {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.875rem;
+    color: var(--p-primary-600);
+    font-weight: 500;
+  }
+  .semantic-value {
+    font-family: &#39;SF Mono&#39;, &#39;Monaco&#39;, &#39;Inconsolata&#39;, &#39;Fira Code&#39;, &#39;Courier New&#39;, monospace;
+    font-size: 0.8125rem;
+    color: var(--p-text-secondary-color);
+    text-align: right;
+  }
+  
+  /* Search */
+  .search-box {
+    margin-bottom: 1.5rem;
+    position: relative;
+    max-width: 500px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--p-text-secondary-color);
+    pointer-events: none;
+    font-size: 1.125rem;
+  }
+  .search-clear {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--p-surface-300);
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s;
+    color: var(--p-text-color);
+    font-size: 0.75rem;
+    padding: 0;
+  }
+  .search-clear.visible {
+    opacity: 1;
+  }
+  .search-clear:hover {
+    background: var(--p-surface-400);
+  }
+  .search-input {
+    width: 100%;
+    padding: 0.875rem 3rem 0.875rem 3rem;
+    border: 2px solid var(--p-surface-300);
+    border-radius: 25px;
+    font-size: 1rem;
+    font-family: var(--p-font-family);
+    transition: all 0.2s;
+    background: var(--p-surface-50);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--p-primary-color);
+    box-shadow: 0 0 0 3px var(--p-primary-50);
+    background: var(--p-surface-0);
+  }
+  .search-input:hover {
+    border-color: var(--p-surface-400);
+  }
+  .search-input::placeholder {
+    color: var(--p-text-secondary-color);
+  }
+  html.dark-mode .search-input {
+    background: var(--p-surface-800);
+    border-color: var(--p-surface-600);
+  }
+  html.dark-mode .search-input:focus {
+    background: var(--p-surface-900);
+    border-color: var(--p-primary-500);
+    box-shadow: 0 0 0 3px var(--p-primary-950);
+  }
+  html.dark-mode .search-input:hover {
+    border-color: var(--p-surface-500);
+  }
+  html.dark-mode .search-clear {
+    background: var(--p-surface-600);
+  }
+  html.dark-mode .search-clear:hover {
+    background: var(--p-surface-500);
+  }
+  
+  /* Components */
+  .component-details {
+    border: 2px solid var(--p-surface-200);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    background: var(--p-surface-0);
+    transition: all 0.2s;
+  }
+  .component-details:hover {
+    border-color: var(--p-primary-300);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  .component-summary {
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(to right, var(--p-surface-0) 0%, var(--p-surface-50) 100%);
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1rem;
+    user-select: none;
+    list-style: none;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .component-summary::before {
+    content: &#39;▶&#39;;
+    position: absolute;
+    left: 1rem;
+    color: var(--p-text-secondary-color);
+    font-size: 0.625rem;
+    transition: transform 0.2s;
+    opacity: 0.6;
+  }
+  .component-details[open] .component-summary::before {
+    transform: rotate(90deg);
+  }
+  .component-summary::-webkit-details-marker {
+    display: none;
+  }
+  .component-summary:hover {
+    background: linear-gradient(to right, var(--p-surface-50) 0%, var(--p-surface-100) 100%);
+  }
+  .component-name-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: 1.25rem;
+  }
+  .component-name {
+    font-weight: 600;
+    color: var(--p-text-color);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .component-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .token-count {
+    background: var(--p-primary-50);
+    color: var(--p-primary-700);
+    padding: 0.375rem 0.875rem;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid var(--p-primary-100);
+  }
+  .component-details[open] .component-summary {
+    background: linear-gradient(to right, var(--p-primary-50) 0%, var(--p-surface-50) 100%);
+    border-bottom: 1px solid var(--p-surface-200);
+  }
+  .component-details[open] .token-count {
+    background: var(--p-primary-600);
+    color: white;
+    border-color: var(--p-primary-600);
+  }
+  .component-tokens {
+    padding: 0;
+    background: var(--p-surface-50);
+  }
+  .component-tokens .semantic-grid {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+  }
+  .component-tokens .semantic-row:first-child {
+    border-top: none;
+  }
+  
+  /* Dark mode adjustments */
+  html.dark-mode .color-info {
+    background: var(--p-surface-900);
+    border-top-color: var(--p-surface-800);
+  }
+  html.dark-mode .color-swatch:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  }
+  html.dark-mode .semantic-grid {
+    background: var(--p-surface-900);
+    border-color: var(--p-surface-600);
+  }
+  html.dark-mode .semantic-row {
+    background: var(--p-surface-900);
+    border-bottom-color: var(--p-surface-700);
+  }
+  html.dark-mode .semantic-row:hover {
+    background: var(--p-surface-800);
+  }
+  html.dark-mode .semantic-key {
+    color: var(--p-primary-400);
+  }
+  html.dark-mode .token-count {
+    background: var(--p-primary-900);
+    color: var(--p-primary-200);
+    border-color: var(--p-primary-800);
+  }
+  html.dark-mode .component-details[open] .token-count {
+    background: var(--p-primary-500);
+    color: white;
+    border-color: var(--p-primary-500);
+  }
+  html.dark-mode .component-summary {
+    background: linear-gradient(to right, var(--p-surface-900) 0%, var(--p-surface-800) 100%);
+  }
+  html.dark-mode .component-summary:hover {
+    background: linear-gradient(to right, var(--p-surface-800) 0%, var(--p-surface-700) 100%);
+  }
+  html.dark-mode .component-details[open] .component-summary {
+    background: linear-gradient(to right, var(--p-primary-950) 0%, var(--p-surface-800) 100%);
+  }
+  html.dark-mode .component-tokens {
+    background: var(--p-surface-900);
+  }
+  html.dark-mode .component-tokens .semantic-grid {
+    background: transparent;
+  }
+  html.dark-mode .component-details:hover {
+    border-color: var(--p-primary-700);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  }
+  html.dark-mode .component-details {
+    border-color: var(--p-surface-700);
+  }
+  html.dark-mode .color-palette {
+    border-color: var(--p-surface-700);
+  }
+  html.dark-mode .token-group h3 {
+    border-bottom-color: var(--p-surface-700);
+  }
+  
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .color-swatches {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .border-radius-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 768px) {
+    .search-box {
+      max-width: 100%;
+    }
+    .color-swatches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .color-block {
+      height: 70px;
+    }
+    .color-info {
+      padding: 0.75rem 0.5rem;
+      min-height: 82px;
+    }
+    .color-shade {
+      font-size: 0.75rem;
+    }
+    .color-hex {
+      font-size: 0.6875rem;
+    }
+    .border-radius-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .semantic-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      padding: 0.875rem 1rem;
+    }
+    .semantic-value {
+      text-align: left;
+    }
+    .component-tokens .semantic-row {
+      padding: 0.875rem 1.25rem;
+    }
+    .tab {
+      padding: 0.875rem 1.25rem;
+      font-size: 0.9rem;
+    }
+    .component-summary {
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem 1rem 2.5rem;
+    }
+    .component-summary::before {
+      left: 0.875rem;
+    }
+    .component-name-wrapper {
+      padding-left: 0;
+    }
+    .component-meta {
+      justify-content: flex-start;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .color-swatches {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .color-block {
+      height: 60px;
+    }
+    .color-info {
+      padding: 0.625rem 0.375rem;
+      min-height: 75px;
+    }
+    .border-radius-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .component-summary {
+      padding: 0.875rem 1rem 0.875rem 2.25rem;
+    }
+    .component-name {
+      font-size: 0.9375rem;
+    }
+  }
+  `}
+&lt;/style&gt;
+
+export const TokensDisplay = () =&gt; {
+  const [activeTab, setActiveTab] = useState(&#39;primitive&#39;);
+  const [searchTerm, setSearchTerm] = useState(&#39;&#39;);
+
+  const flattenObject = (obj, prefix = &#39;&#39;) =&gt; {
+    let result = {};
+    for (const [key, value] of Object.entries(obj)) {
+      const newKey = prefix ? `${prefix}.${key}` : key;
+      if (typeof value === &#39;object&#39; &amp;&amp; value !== null &amp;&amp; !Array.isArray(value)) {
+        result = { ...result, ...flattenObject(value, newKey) };
+      } else {
+        result[newKey] = value;
+      }
+    }
+    return result;
+  };
+
+  const isColorValue = (value) =&gt; {
+    return typeof value === &#39;string&#39; &amp;&amp; (
+      value.startsWith(&#39;#&#39;) ||
+      value.startsWith(&#39;rgb&#39;) ||
+      value.startsWith(&#39;hsl&#39;)
+    );
+  };
+
+  const capitalize = (str) =&gt; str.charAt(0).toUpperCase() + str.slice(1);
+
+  const formatGroupName = (name) =&gt; {
+    return name
+      .replace(/([A-Z])/g, &#39; $1&#39;)
+      .replace(/^./, (str) =&gt; str.toUpperCase())
+      .trim();
+  };
+
+  const countTokens = (obj) =&gt; {
+    return Object.keys(flattenObject(obj)).length;
+  };
+
+  const { borderRadius, ...colorPalettes } = tokens.primitive;
+  const { colorScheme, ...semanticRest } = tokens.semantic;
+  
+  const filteredComponents = Object.entries(tokens.components)
+    .filter(([name]) =&gt; name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  return (
+    &lt;div className=&quot;tokens-container&quot;&gt;
+      &lt;div className=&quot;tabs&quot;&gt;
+        &lt;button className={`tab ${activeTab === &#39;primitive&#39; ? &#39;active&#39; : &#39;&#39;}`} onClick={() =&gt; setActiveTab(&#39;primitive&#39;)}&gt;
+          Primitivos
+        &lt;/button&gt;
+        &lt;button className={`tab ${activeTab === &#39;semantic&#39; ? &#39;active&#39; : &#39;&#39;}`} onClick={() =&gt; setActiveTab(&#39;semantic&#39;)}&gt;
+          Semânticos
+        &lt;/button&gt;
+        &lt;button className={`tab ${activeTab === &#39;components&#39; ? &#39;active&#39; : &#39;&#39;}`} onClick={() =&gt; setActiveTab(&#39;components&#39;)}&gt;
+          Componentes
+        &lt;/button&gt;
+        {tokens.chassi &amp;&amp; (
+          &lt;button className={`tab ${activeTab === &#39;chassi&#39; ? &#39;active&#39; : &#39;&#39;}`} onClick={() =&gt; setActiveTab(&#39;chassi&#39;)}&gt;
+            Cilia Custom
+          &lt;/button&gt;
+        )}
+      &lt;/div&gt;
+
+      {activeTab === &#39;primitive&#39; &amp;&amp; (
+        &lt;div&gt;
+          &lt;div className=&quot;section-header&quot;&gt;
+            &lt;h2&gt;Tokens Primitivos&lt;/h2&gt;
+            &lt;p className=&quot;description&quot;&gt;
+              Valores fundamentais do sistema. Cores base e medidas que não referenciam outros tokens.
+            &lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div className=&quot;token-group&quot;&gt;
+            &lt;h3&gt;Border Radius&lt;/h3&gt;
+            &lt;div className=&quot;border-radius-grid&quot;&gt;
+              {Object.entries(borderRadius).map(([key, value]) =&gt; (
+                &lt;div key={key} className=&quot;border-radius-item&quot;&gt;
+                  &lt;div className=&quot;border-preview&quot; style={{ borderRadius: value }}&gt;&lt;/div&gt;
+                  &lt;div className=&quot;token-label&quot;&gt;
+                    &lt;div className=&quot;token-name&quot;&gt;borderRadius.{key}&lt;/div&gt;
+                    &lt;div className=&quot;token-value&quot;&gt;{value}&lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+              ))}
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          {Object.entries(colorPalettes).map(([colorName, palette]) =&gt; (
+            &lt;div key={colorName} className=&quot;token-group&quot;&gt;
+              &lt;h3&gt;{capitalize(colorName)}&lt;/h3&gt;
+              &lt;div className=&quot;color-palette&quot;&gt;
+                &lt;div className=&quot;color-swatches&quot;&gt;
+                  {Object.entries(palette).map(([shade, color]) =&gt; (
+                    &lt;div key={shade} className=&quot;color-swatch&quot;&gt;
+                      &lt;div className=&quot;color-block&quot; style={{ background: color }}&gt;&lt;/div&gt;
+                      &lt;div className=&quot;color-info&quot;&gt;
+                        &lt;div className=&quot;color-shade&quot;&gt;{colorName}.{shade}&lt;/div&gt;
+                        &lt;div className=&quot;color-hex&quot;&gt;{color}&lt;/div&gt;
+                      &lt;/div&gt;
+                    &lt;/div&gt;
+                  ))}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+
+      {activeTab === &#39;semantic&#39; &amp;&amp; (
+        &lt;div&gt;
+          &lt;div className=&quot;section-header&quot;&gt;
+            &lt;h2&gt;Tokens Semânticos&lt;/h2&gt;
+            &lt;p className=&quot;description&quot;&gt;
+              Tokens que atribuem significado contextual aos valores primitivos.
+              Usam a sintaxe &lt;code&gt;{&#39;{token.path}&#39;}&lt;/code&gt; para referenciar outros tokens.
+            &lt;/p&gt;
+          &lt;/div&gt;
+
+          {Object.entries(semanticRest).map(([groupName, group]) =&gt; (
+            &lt;div key={groupName} className=&quot;token-group&quot;&gt;
+              &lt;h3&gt;{formatGroupName(groupName)}&lt;/h3&gt;
+              &lt;div className=&quot;semantic-grid&quot;&gt;
+                {Object.entries(flattenObject(group, groupName)).map(([key, value]) =&gt; (
+                  &lt;div key={key} className=&quot;semantic-row&quot;&gt;
+                    &lt;code className=&quot;semantic-key&quot;&gt;{key}&lt;/code&gt;
+                    &lt;code className=&quot;semantic-value&quot;&gt;{String(value)}&lt;/code&gt;
+                  &lt;/div&gt;
+                ))}
+              &lt;/div&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+
+      {activeTab === &#39;components&#39; &amp;&amp; (
+        &lt;div&gt;
+          &lt;div className=&quot;section-header&quot;&gt;
+            &lt;h2&gt;Tokens de Componentes&lt;/h2&gt;
+            &lt;p className=&quot;description&quot;&gt;
+              Tokens específicos para cada componente PrimeVue. 
+              Cada componente possui suas próprias variações e estados.
+            &lt;/p&gt;
+          &lt;/div&gt;
+
+          &lt;div className=&quot;search-box&quot;&gt;
+            &lt;svg className=&quot;search-icon&quot; width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot;&gt;
+              &lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;8&quot;&gt;&lt;/circle&gt;
+              &lt;path d=&quot;m21 21-4.35-4.35&quot;&gt;&lt;/path&gt;
+            &lt;/svg&gt;
+            &lt;input
+              className=&quot;search-input&quot;
+              type=&quot;search&quot;
+              placeholder=&quot;Buscar componente...&quot;
+              value={searchTerm}
+              onChange={(e) =&gt; setSearchTerm(e.target.value)}
+            /&gt;
+            &lt;button 
+              className={`search-clear ${searchTerm ? &#39;visible&#39; : &#39;&#39;}`}
+              onClick={() =&gt; setSearchTerm(&#39;&#39;)}
+              aria-label=&quot;Limpar busca&quot;
+            &gt;
+              ×
+            &lt;/button&gt;
+          &lt;/div&gt;
+
+          {filteredComponents.map(([componentName, component]) =&gt; (
+            &lt;details key={componentName} className=&quot;component-details&quot;&gt;
+              &lt;summary className=&quot;component-summary&quot;&gt;
+                &lt;div className=&quot;component-name-wrapper&quot;&gt;
+                  &lt;span className=&quot;component-name&quot;&gt;{componentName}&lt;/span&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;component-meta&quot;&gt;
+                  &lt;span className=&quot;token-count&quot;&gt;{countTokens(component)} tokens&lt;/span&gt;
+                &lt;/div&gt;
+              &lt;/summary&gt;
+              &lt;div className=&quot;component-tokens&quot;&gt;
+                &lt;div className=&quot;semantic-grid&quot;&gt;
+                  {Object.entries(flattenObject(component, componentName)).map(([key, value]) =&gt; (
+                    &lt;div key={key} className=&quot;semantic-row&quot;&gt;
+                      &lt;code className=&quot;semantic-key&quot;&gt;{key}&lt;/code&gt;
+                      &lt;code className=&quot;semantic-value&quot;&gt;{String(value)}&lt;/code&gt;
+                    &lt;/div&gt;
+                  ))}
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/details&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+
+      {activeTab === &#39;chassi&#39; &amp;&amp; tokens.chassi &amp;&amp; (
+        &lt;div&gt;
+          &lt;div className=&quot;section-header&quot;&gt;
+            &lt;h2&gt;Tokens Customizados Cilia&lt;/h2&gt;
+            &lt;p className=&quot;description&quot;&gt;
+              Tokens específicos do Design System Cilia, incluindo cores dos produtos,
+              sistema de feedback e variações para light/dark mode.
+            &lt;/p&gt;
+          &lt;/div&gt;
+
+          {[&#39;light&#39;, &#39;dark&#39;].map((mode) =&gt; (
+            &lt;div key={mode} className=&quot;token-group&quot;&gt;
+              &lt;h3&gt;{mode === &#39;light&#39; ? &#39;Light Mode&#39; : &#39;Dark Mode&#39;}&lt;/h3&gt;
+              {tokens.chassi.semantic &amp;&amp; tokens.chassi.semantic[mode] &amp;&amp; (
+                &lt;div className=&quot;semantic-grid&quot;&gt;
+                  {Object.entries(flattenObject(tokens.chassi.semantic[mode], `chassi.${mode}`)).map(([key, value]) =&gt; (
+                    &lt;div key={key} className=&quot;semantic-row&quot;&gt;
+                      &lt;code className=&quot;semantic-key&quot;&gt;{key}&lt;/code&gt;
+                      &lt;code className=&quot;semantic-value&quot;&gt;{String(value)}&lt;/code&gt;
+                    &lt;/div&gt;
+                  ))}
+                &lt;/div&gt;
+              )}
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+};
+
+# Referência Completa de Tokens
+
+&lt;TokensDisplay /&gt;
+
+---
+
+## 📖 Como usar os tokens
+
+### Em estilos CSS/SCSS
+
+Os tokens são convertidos em variáveis CSS com o prefixo `--p-`:
+
+```css
+.my-component {
+  /* Cores */
+  background: var(--p-primary-500);
+  color: var(--p-surface-0);
+  
+  /* Espaçamentos e bordas */
+  border-radius: var(--p-border-radius-md);
+  padding: var(--p-form-field-padding-y) var(--p-form-field-padding-x);
+  
+  /* Transições */
+  transition: all var(--p-transition-duration);
+}
+```
+
+### Em componentes Vue
+
+Para referenciar tokens em valores JavaScript:
+
+```vue
+&lt;script setup lang=&quot;ts&quot;&gt;
+import { computed } from &#39;vue&#39;;
+
+const buttonStyle = computed(() =&gt; ({
+  backgroundColor: &#39;var(--p-primary-500)&#39;,
+  borderRadius: &#39;var(--p-border-radius-lg)&#39;,
+}));
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button :style=&quot;buttonStyle&quot;&gt;
+    Meu botão customizado
+  &lt;/button&gt;
+&lt;/template&gt;
+```
+
+### Tokens de Referência
+
+Tokens podem referenciar outros tokens usando a sintaxe `{token.path}`:
+
+```typescript
+{
+  formField: {
+    borderRadius: &#39;{border.radius.lg}&#39;,  // ← Referencia outro token
+    background: &#39;{surface.0}&#39;,           // ← Referencia outro token
+  }
+}
+```
+
+Esta referência é resolvida automaticamente pelo PrimeVue durante a compilação do tema.
+
+---
+
+## 🔗 Referências
+
+- [Documentação de Tokens](./index)
+- [PrimeVue Theming](https://primevue.org/theming/)
+- [Design Tokens - W3C](https://www.w3.org/community/design-tokens/)
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+<article
+  class="card is-doc no-doc-error"
+  role="listitem"
+  aria-label="Docs">
+  <div class="head">
+    <div class="title">
+      <h2><span class="status-dot dot-ok"></span> Tokens/Visão Geral</h2>
+      <div class="badges">
+        
+        <label for="doc-3-tokens-vis-o-geral-docs-content" class="badge ok as-toggle">view content</label>
+      </div>
+    </div>
+    <div class="meta" title="./doc/pages/Tokens/index.mdx">tokens-visão-geral--docs · ./doc/pages/Tokens/index.mdx</div>
+    
+  </div>
+
+  <!-- Hidden toggles must be siblings BEFORE .panels -->
+  
+  <input id="doc-3-tokens-vis-o-geral-docs-content" class="tg tg-content" type="checkbox" hidden />
+
+  <div class="panels">
+    
+    
+        <div class="panel panel-content">
+          <div class="mdx-content">
+            <pre><code>import { Meta } from &#39;@storybook/addon-docs/blocks&#39;;
+
+&lt;Meta title=&quot;Tokens/Visão Geral&quot; /&gt;
+
+# Design Tokens
+
+## O que são Design Tokens?
+
+Design Tokens são decisões de design traduzidas em dados. São os valores fundamentais que definem a aparência visual de um sistema, como cores, tipografia, espaçamentos, bordas e outros atributos visuais. Eles funcionam como uma &quot;fonte única de verdade&quot; para todas as decisões de design do sistema.
+
+### Por que usar Design Tokens?
+
+- **Consistência**: Garante que os mesmos valores sejam usados em toda a aplicação
+- **Manutenibilidade**: Facilita mudanças globais alterando apenas os tokens
+- **Escalabilidade**: Permite criar temas e variações de forma sistemática
+- **Comunicação**: Estabelece uma linguagem comum entre designers e desenvolvedores
+- **Automação**: Possibilita sincronização entre ferramentas de design (Figma) e código
+
+## Design Tokens no PrimeVue
+
+O PrimeVue utiliza um sistema de tokens baseado no [@primeuix/themes](https://primevue.org/theming/), que oferece três níveis de abstração:
+
+### 1. Tokens Primitivos (Primitive Tokens)
+
+São os valores mais básicos e imutáveis do sistema. Representam cores brutas, tamanhos específicos e outros valores fundamentais.
+
+**Exemplo:**
+```typescript
+{
+  blue: {
+    &#39;50&#39;: &#39;#eff6ff&#39;,
+    &#39;100&#39;: &#39;#dbeafe&#39;,
+    &#39;500&#39;: &#39;#3b82f6&#39;,
+    &#39;900&#39;: &#39;#1e3a8a&#39;
+  },
+  borderRadius: {
+    sm: &#39;0.25rem&#39;,
+    md: &#39;0.375rem&#39;,
+    lg: &#39;0.5rem&#39;
+  }
+}
+```
+
+### 2. Tokens Semânticos (Semantic Tokens)
+
+Atribuem significado aos tokens primitivos, criando referências contextuais. Eles usam a sintaxe `{token.path}` para referenciar outros tokens.
+
+**Exemplo:**
+```typescript
+{
+  primary: {
+    &#39;500&#39;: &#39;{cilia.500}&#39;,  // Referencia o token primitivo cilia.500
+    &#39;600&#39;: &#39;{cilia.600}&#39;
+  },
+  formField: {
+    borderRadius: &#39;{border.radius.lg}&#39;,  // Referencia border.radius.lg
+    paddingX: &#39;1em&#39;,
+    paddingY: &#39;0.5em&#39;
+  }
+}
+```
+
+### 3. Tokens de Componentes (Component Tokens)
+
+Definem a aparência específica de cada componente, usando tanto tokens semânticos quanto primitivos.
+
+**Exemplo:**
+```typescript
+{
+  button: {
+    root: {
+      borderRadius: &#39;{border.radius.md}&#39;,
+      paddingX: &#39;{form.field.padding.x}&#39;,
+      paddingY: &#39;{form.field.padding.y}&#39;
+    },
+    colorScheme: {
+      light: {
+        primary: {
+          background: &#39;{primary.500}&#39;,
+          color: &#39;{surface.0}&#39;
+        }
+      }
+    }
+  }
+}
+```
+
+## Como Implementamos no Chassi
+
+Nossa implementação segue a estrutura recomendada pelo PrimeVue, organizada em arquivos TypeScript dentro de `src/plugins/chassi/tokens/`:
+
+### Estrutura de Pastas
+
+```
+tokens/
+├── index.ts           # Exporta todos os tokens
+├── primitive.ts       # Cores base, tamanhos, bordas
+├── semantic.ts        # Referencias semânticas (primary, formField, etc.)
+├── chassi.ts          # Tokens customizados Cilia (light/dark modes)
+└── components/        # Tokens específicos por componente
+    ├── index.ts
+    ├── button.ts
+    ├── badge.ts
+    ├── input.ts
+    └── ... (90+ componentes)
+```
+
+### Fluxo de Configuração
+
+1. **Definição dos Tokens**: Tokens são definidos em arquivos TypeScript organizados por nível
+2. **Composição**: O arquivo `index.ts` combina todos os tokens em um objeto único
+3. **Preset PrimeVue**: Os tokens são transformados em um preset usando `definePreset()`
+4. **Aplicação no PrimeVue**: O preset é passado na configuração do PrimeVue
+
+**Implementação em `src/plugins/chassi/index.ts`:**
+```typescript
+import { definePreset } from &#39;@primeuix/themes&#39;;
+import tokens from &#39;./tokens&#39;;
+
+const theme = {
+  preset: definePreset(tokens),
+  options: {
+    prefix: &#39;p&#39;,
+    darkModeSelector: &#39;.dark-mode&#39;,
+    cssLayer: false,
+  },
+};
+
+app.use(PrimeVue, { theme });
+```
+
+### Suporte a Dark Mode
+
+Utilizamos o seletor de classe `.dark-mode` para alternar entre temas. Cada esquema de cores possui suas definições específicas:
+
+**Estrutura:**
+```typescript
+{
+  colorScheme: {
+    light: {
+      // Tokens para modo claro
+      primary: { background: &#39;{blue.500}&#39; }
+    },
+    dark: {
+      // Tokens para modo escuro
+      primary: { background: &#39;{blue.400}&#39; }
+    }
+  }
+}
+```
+
+### Tokens Customizados Cilia
+
+Além dos tokens padrão do PrimeVue, criamos tokens específicos da Cilia em `chassi.ts`, que incluem:
+
+- **Cores dos produtos** (Crédito, Oficinas, Peças, Sinistros)
+- **Paleta Cilia** (nossa cor primária)
+- **Sistema de feedback** customizado (info, success, warn, danger)
+- **Tokens específicos** para backgrounds, textos, bordas e ações
+
+## Usando Tokens em Componentes
+
+Os tokens são automaticamente aplicados aos componentes PrimeVue. Para componentes customizados, você pode acessar os tokens via CSS:
+
+**No template:**
+```vue
+&lt;template&gt;
+  &lt;div class=&quot;custom-component&quot;&gt;
+    Conteúdo
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;style scoped&gt;
+.custom-component {
+  background: var(--p-primary-500);
+  border-radius: var(--p-border-radius-md);
+  padding: var(--p-form-field-padding-y) var(--p-form-field-padding-x);
+}
+&lt;/style&gt;
+```
+
+## Benefícios da Nossa Implementação
+
+✅ **Centralização**: Todos os tokens em uma única fonte de verdade  
+✅ **Type-safe**: TypeScript garante tipagem dos tokens  
+✅ **Modular**: Organização por nível de abstração facilita manutenção  
+✅ **Dark Mode**: Suporte nativo a múltiplos temas  
+✅ **Documentado**: Cada token tem seu contexto e propósito claro  
+✅ **Escalável**: Fácil adicionar novos tokens ou componentes  
+
+## Próximos Passos
+
+- [ ] Sincronização com Figma Design Tokens
+- [ ] Geração automática de documentação de tokens
+- [ ] Validação de contraste para acessibilidade
+- [ ] Tokens de animação e transição
+
+## Referências
+
+- [PrimeVue Theming](https://primevue.org/theming/)
+- [Design Tokens - Atlassian](https://atlassian.design/tokens/design-tokens)
+- [Design Tokens Community Group](https://www.w3.org/community/design-tokens/)
+- [ADR 0002 - Uso do PrimeVue (Docs do monorepo)](https://github.com/cilia/paddock/blob/main/apps/docs/docs/adrs/adr-0002-primevue.md)
+</code></pre>
+          </div>
+        </div>
+  </div>
+</article>
+    </div>
+    
+  </div>
+</main>
+</body>
+</html>  
