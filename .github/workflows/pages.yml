@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Monta o site (sem a pasta .github)
-        run: rsync -a --exclude '.git' --exclude '.github' ./ _site/
+        run: mkdir -p /tmp/site && rsync -a --exclude '.git' --exclude '.github' ./ /tmp/site/ && mv /tmp/site _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
